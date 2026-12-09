@@ -46,3 +46,7 @@ requests.http     kiểm thử API bằng extension REST Client
 | POST | `/api/products` | Thêm sản phẩm | 201, 400 |
 | PUT | `/api/products/:id` | Sửa sản phẩm | 200, 400, 404 |
 | DELETE | `/api/products/:id` | Xóa sản phẩm | 204, 404 |
+| PATCH | `/api/products/:id/stock` | Chỉ đổi tồn kho, body `{ "stock": số }` *(bài tập về nhà)* | 200, 400, 404 |
+| GET | `/api/categories` | Tên danh mục không trùng *(bài tập về nhà)* | 200 |
+
+PUT kiểm tra dữ liệu giống POST: `price` âm, `name`/`category` rỗng hay `stock` âm đều trả 400 *(bài tập về nhà)*.

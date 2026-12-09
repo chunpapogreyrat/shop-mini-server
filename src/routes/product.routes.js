@@ -8,5 +8,6 @@ router.get("/:id", productController.getById);
 router.post("/", productController.create);
 router.put("/:id", productController.update);
 router.delete("/:id", productController.remove);
+router.patch("/:id/stock", productController.updateStock); // bài tập về nhà 1
 
 export default router;
