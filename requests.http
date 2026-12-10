@@ -127,3 +127,68 @@ Content-Type: application/json
 {
   "stock": 5
 }
+
+### ---------- Bài tập về nhà Lab 6 ----------
+
+### Đặt thêm 1 đơn: 3 quần jean (để thử hủy đơn)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Lê Văn C",
+  "phone": "0987654321",
+  "address": "56 Nguyễn Huệ, Đà Nẵng",
+  "items": [{ "productId": 2, "quantity": 3 }]
+}
+
+### 1. Danh sách đơn đang chờ xử lý
+GET {{api}}/orders?status=pending
+
+### 1. Trạng thái không hợp lệ (mong đợi 400)
+GET {{api}}/orders?status=abc
+
+### 2. Xác nhận đơn 1
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### 2. Danh sách đơn đã xác nhận
+GET {{api}}/orders?status=confirmed
+
+### 3. Hủy đơn 2 → tồn kho quần jean cộng lại 3
+PATCH {{api}}/orders/2/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### 3. Kiểm tra tồn kho quần jean đã trả lại
+GET {{api}}/products/2
+
+### 3. Hủy lại đơn đã hủy (mong đợi 409, không cộng kho lần 2)
+PATCH {{api}}/orders/2/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### Trạng thái sai (mong đợi 400)
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "lost"
+}
+
+### Đơn không tồn tại (mong đợi 404)
+PATCH {{api}}/orders/9999/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}

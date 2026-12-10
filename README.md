@@ -50,9 +50,13 @@ requests.http     kiểm thử API bằng extension REST Client
 | DELETE | `/api/products/:id` | Xóa sản phẩm (đã có trong đơn → 409) | 204, 404, 409 |
 | POST | `/api/orders` | Đặt hàng, trừ tồn kho trong transaction, giá lấy từ CSDL | 201, 400, 409 |
 | GET | `/api/orders/:id` | Xem đơn hàng kèm các dòng hàng | 200, 404 |
+| GET | `/api/orders?status=pending` | Danh sách đơn theo trạng thái *(bài tập về nhà)* | 200, 400 |
+| PATCH | `/api/orders/:id/status` | Đổi trạng thái đơn; sang `cancelled` thì cộng lại tồn kho trong một transaction *(bài tập về nhà)* | 200, 400, 404, 409 |
 
 Lỗi kiểm tra dữ liệu trả về dạng:
 
 ```json
 { "message": "Dữ liệu không hợp lệ", "errors": [{ "field": "price", "message": "Giá không được âm" }] }
 ```
+
+Đơn đã `cancelled` không đổi trạng thái được nữa (409), đơn `done` không hủy được (409); dòng đơn hàng được khóa `FOR UPDATE` nên hủy hai lần cùng lúc không cộng kho hai lần.

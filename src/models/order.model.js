@@ -67,3 +67,61 @@ export async function findById(id) {
   );
   return { ...order, items };
 }
+
+// ---------- Bài tập về nhà ----------
+
+// Danh sách đơn (lọc theo trạng thái nếu có), mới nhất trước
+export async function findAll({ status }) {
+  const where = status ? "WHERE o.status = ?" : "";
+  const [rows] = await pool.query(
+    `SELECT o.id, o.customer_name AS customerName, o.phone, o.total, o.status,
+            o.created_at AS createdAt, COUNT(oi.id) AS itemCount
+     FROM orders o
+     LEFT JOIN order_items oi ON oi.order_id = o.id
+     ${where}
+     GROUP BY o.id
+     ORDER BY o.id DESC`,
+    status ? [status] : []
+  );
+  return rows;
+}
+
+// Đổi trạng thái đơn. Chuyển sang "cancelled" thì cộng lại tồn kho,
+// tất cả trong một TRANSACTION để tồn kho và trạng thái luôn khớp nhau.
+export async function updateStatus(id, status) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    // Khóa dòng đơn hàng: hai request hủy cùng lúc không thể cộng kho hai lần
+    const [orders] = await conn.query("SELECT id, status FROM orders WHERE id = ? FOR UPDATE", [id]);
+    const order = orders[0];
+    if (!order) throw new HttpError(404, "Không tìm thấy đơn hàng");
+
+    if (order.status === "cancelled") {
+      throw new HttpError(409, "Đơn hàng đã hủy, không đổi trạng thái được nữa");
+    }
+    if (order.status === "done" && status === "cancelled") {
+      throw new HttpError(409, "Đơn hàng đã hoàn tất, không hủy được");
+    }
+
+    if (status === "cancelled") {
+      const [items] = await conn.query(
+        "SELECT product_id, quantity FROM order_items WHERE order_id = ?",
+        [id]
+      );
+      for (const item of items) {
+        await conn.query("UPDATE products SET stock = stock + ? WHERE id = ?", [item.quantity, item.product_id]);
+      }
+    }
+
+    await conn.query("UPDATE orders SET status = ? WHERE id = ?", [status, id]);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+  return findById(id);
+}

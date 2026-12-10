@@ -13,3 +13,16 @@ export const orderSchema = z.object({
     )
     .min(1, "Giỏ hàng đang trống"),
 });
+
+// ---------- Bài tập về nhà ----------
+export const ORDER_STATUSES = ["pending", "confirmed", "shipping", "done", "cancelled"];
+
+// GET /api/orders?status=pending (bỏ trống status thì lấy tất cả)
+export const orderQuerySchema = z.object({
+  status: z.enum(ORDER_STATUSES).optional(),
+});
+
+// PATCH /api/orders/:id/status
+export const orderStatusSchema = z.object({
+  status: z.enum(ORDER_STATUSES),
+});

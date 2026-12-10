@@ -11,3 +11,12 @@ export async function getById(req, res) {
   if (!order) throw new HttpError(404, "Không tìm thấy đơn hàng");
   res.json(order);
 }
+
+// ---------- Bài tập về nhà ----------
+export async function getAll(req, res) {
+  res.json(await Order.findAll(req.valid.query));
+}
+
+export async function updateStatus(req, res) {
+  res.json(await Order.updateStatus(req.valid.params.id, req.valid.body.status));
+}
