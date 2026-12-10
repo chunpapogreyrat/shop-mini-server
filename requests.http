@@ -1,78 +1,129 @@
+@api = http://localhost:4000/api
+
 ### Kiểm tra server
-GET http://localhost:4000/api/health
+GET {{api}}/health
 
-### Lấy tất cả sản phẩm
-GET http://localhost:4000/api/products
+### Danh mục (mong đợi 4 danh mục)
+GET {{api}}/categories
 
-### Tìm kiếm theo tên và danh mục
-GET http://localhost:4000/api/products?keyword=thun&category=Thời trang
+### Phân trang + sắp xếp: 4 sản phẩm rẻ nhất, total 12, totalPages 3
+GET {{api}}/products?page=1&limit=4&sort=price_asc
+
+### Tìm kiếm không phân biệt dấu (keyword=ao ra các sản phẩm "Áo ...")
+GET {{api}}/products?keyword=ao
+
+### Lọc theo danh mục (2 = Điện tử), giá giảm dần
+GET {{api}}/products?categoryId=2&sort=price_desc
+
+### Query sai (mong đợi 400: lỗi sort và page)
+GET {{api}}/products?sort=abc&page=0
 
 ### Lấy 1 sản phẩm
-GET http://localhost:4000/api/products/2
+GET {{api}}/products/2
 
-### Thêm sản phẩm
-POST http://localhost:4000/api/products
+### id không hợp lệ (mong đợi 400)
+GET {{api}}/products/abc
+
+### Sản phẩm không tồn tại (mong đợi 404)
+GET {{api}}/products/9999
+
+### Thêm sản phẩm (mong đợi 201)
+POST {{api}}/products
 Content-Type: application/json
 
 {
   "name": "Mũ lưỡi trai",
   "price": 99000,
-  "category": "Phụ kiện",
-  "stock": 30
+  "stock": 30,
+  "categoryId": 4,
+  "image": "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&h=300&fit=crop",
+  "description": "Mũ kaki, khóa điều chỉnh phía sau."
 }
 
-### Thêm sản phẩm sai dữ liệu (mong đợi 400)
-POST http://localhost:4000/api/products
+### Thêm sản phẩm sai dữ liệu (mong đợi 400: tên, giá, danh mục)
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "",
-  "price": -5
+  "name": "A",
+  "price": -1
 }
 
-### Sửa sản phẩm
-PUT http://localhost:4000/api/products/1
+### Danh mục không tồn tại (mong đợi 400 "Dữ liệu tham chiếu không tồn tại")
+POST {{api}}/products
 Content-Type: application/json
 
 {
+  "name": "Sản phẩm thử",
+  "price": 10000,
+  "categoryId": 99
+}
+
+### Sửa sản phẩm: đổi giá áo thun còn 135.000
+PUT {{api}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Áo thun basic",
   "price": 135000,
-  "stock": 10
+  "stock": 12,
+  "categoryId": 1,
+  "image": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=400&h=300&fit=crop",
+  "description": "Áo thun cotton 100%, form regular, thấm hút mồ hôi tốt."
 }
 
-### Xóa sản phẩm
-DELETE http://localhost:4000/api/products/6
+### Đặt hàng: 2 áo + 1 bình (mong đợi 201, total 455.000 nếu đã chạy PUT ở trên)
+POST {{api}}/orders
+Content-Type: application/json
 
-### Lấy lại sản phẩm đã xóa (mong đợi 404)
-GET http://localhost:4000/api/products/6
+{
+  "customerName": "Nguyễn Văn A",
+  "phone": "0901234567",
+  "address": "12 Lê Lợi, Quận 1, TP.HCM",
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 4, "quantity": 1 }
+  ]
+}
+
+### Đặt quá tồn kho: 50 quần jean (mong đợi 409, tồn kho không đổi)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Trần Thị B",
+  "phone": "0912345678",
+  "address": "34 Trần Hưng Đạo, Hà Nội",
+  "items": [{ "productId": 2, "quantity": 50 }]
+}
+
+### Đơn sai dữ liệu (mong đợi 400: tên, SĐT, địa chỉ, giỏ trống)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "B",
+  "phone": "123",
+  "address": "HN",
+  "items": []
+}
+
+### Xem đơn hàng vừa đặt
+GET {{api}}/orders/1
+
+### Xóa sản phẩm đã có trong đơn (mong đợi 409)
+DELETE {{api}}/products/1
+
+### Xóa sản phẩm chưa ai mua (mong đợi 204)
+DELETE {{api}}/products/12
 
 ### Route không tồn tại (mong đợi 404)
-GET http://localhost:4000/api/xyz
+GET {{api}}/xyz
 
-### ---------- Bài tập về nhà ----------
-
-### 1. Đổi tồn kho
-PATCH http://localhost:4000/api/products/2/stock
+### Bài tập Lab 5 (giữ lại): đổi tồn kho
+PATCH {{api}}/products/2/stock
 Content-Type: application/json
 
 {
-  "stock": 3
-}
-
-### 1. Đổi tồn kho số âm (mong đợi 400)
-PATCH http://localhost:4000/api/products/2/stock
-Content-Type: application/json
-
-{
-  "stock": -1
-}
-
-### 2. Danh sách danh mục không trùng
-GET http://localhost:4000/api/categories
-
-### 3. PUT với giá âm (mong đợi 400)
-PUT http://localhost:4000/api/products/1
-Content-Type: application/json
-
-{
-  "price": -1
+  "stock": 5
 }
